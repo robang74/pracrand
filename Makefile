@@ -26,22 +26,24 @@ LIB_SRCS := $(wildcard src/*.cpp) \
 # Trasforma i .cpp in .o
 LIB_OBJS := $(LIB_SRCS:.cpp=.o)
 
-# Sorgenti dei tool (eseguibili)
-TOOLS_SRCS := tools/RNG_test.cpp tools/RNG_benchmark.cpp tools/RNG_output.cpp
+# Sorgenti dei tools (binari eseguibili)
+BIN_SRCS := $(patsubst %, tools/%.cpp, $(BINS))
+
+# Trasforma i .cpp in .o
+BIN_OBJS := $(TOOLS_OBJS:.cpp=.o)
 
 # --- Regole Principali ---
 
-.PHONY: all clean
+.PHONY: all clean veryclean distclean
 
 all: $(LIB_NAME) $(BINS)
 	@echo "Build completed."
 	@du -ks $(LIB_NAME) $(BINS) | sort -n
+	@echo
 
 # Regola per la libreria statica
 $(LIB_NAME): $(LIB_OBJS)
 	$(AR) $(ARFLAGS) $@ $^
-	@# Rimuove i .o dopo la creazione della libreria
-	rm -f $(LIB_OBJS)
 
 # Regola generica per compilare i .cpp in .o
 %.o: %.cpp
@@ -54,4 +56,10 @@ $(BINS): %: tools/%.cpp $(LIB_NAME)
 
 # Pulizia dei file generati
 clean:
-	rm -f $(LIB_NAME) $(BINS) *.o
+	rm -f $(LIB_OBJS) $(BIN_OBJS)
+
+veryclean: clean
+	rm -f $(LIB_NAME)
+
+distclean: veryclean
+	rm -f $(BINS)
