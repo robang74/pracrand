@@ -58,7 +58,10 @@ static:
 wasm:
 	make -j$$(nproc) RNG_test.wasm
 
-RNG_test.wasm:
+../zig/zig:
+	make -C ../zig unpack
+
+RNG_test.wasm: ../zig/zig
 	make RNG_test CCPREFIX="wasm-" CXX="$$PWD/../zig/zig c++ -target wasm32-wasi -I/usr/include/x86_64-linux-gnu" EXTRA_CXXFLAGS="-U_REENTRANT" AR="$$PWD/../zig/zig ar" RANLIB="$$PWD/../zig/zig ranlib" LDFLAGS="-lc++abi"
 	wasm-opt -Oz RNG_test -o $@ --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int
 	rm -f RNG_test
