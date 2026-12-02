@@ -4,13 +4,13 @@
 
 # Variabili di compilazione
 CXX      ?= $(CCPREFIX)g++
-CXXFLAGS := -O3 -g0 -s -I include -pthread -std=gnu++11 $(CCSYSROOT)
+CXXFLAGS  = -O3 -g0 -s -I include -pthread -std=gnu++11 $(CCSYSROOT)
 CXXFLAGS += -ffunction-sections -fdata-sections -fno-exceptions # -flto
-LDFLAGS  += -Wl,--gc-sections -fno-exceptions -lc++abi
+LDFLAGS  += -Wl,--gc-sections -fno-exceptions # -static # -flto
 AR       ?= $(CCPREFIX)gcc-ar
 NM       ?= $(CCPREFIX)gcc-nm
 RANLIB   ?= $(CCPREFIX)gcc-ranlib
-STRIP    ?= $(CCPREFIX)strip --strip-all
+STRIP    ?= $(CCPREFIX)strip
 ARFLAGS  := rcs
 
 # Target finali
@@ -51,14 +51,17 @@ $(LIB_NAME): $(LIB_OBJS)
 # Regole per gli eseguibili
 $(BINS): %: tools/%.cpp $(LIB_NAME)
 	$(CXX) -o $@ $< $(CXXFLAGS) $(LIB_NAME) $(LDFLAGS)
-	$(STRIP) $@
+
+static:
+	make -j$$(nproc) RNG_test LDFLAGS="-static -flto" EXTRA_CXXFLAGS="-flto"
 
 wasm:
 	make -j$$(nproc) RNG_test.wasm
 
 RNG_test.wasm:
-	make RNG_test CCPREFIX="wasm-" CXX="$$PWD/../zig/zig c++ -target wasm32-wasi -I/usr/include/x86_64-linux-gnu" EXTRA_CXXFLAGS="-U_REENTRANT" AR="$$PWD/../zig/zig ar" RANLIB="$$PWD/../zig/zig ranlib" STRIP=
-	wasm-opt -Oz -o $@ --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int RNG_test
+	make RNG_test CCPREFIX="wasm-" CXX="$$PWD/../zig/zig c++ -target wasm32-wasi -I/usr/include/x86_64-linux-gnu" EXTRA_CXXFLAGS="-U_REENTRANT" AR="$$PWD/../zig/zig ar" RANLIB="$$PWD/../zig/zig ranlib" LDFLAGS="-lc++abi"
+	wasm-opt -Oz RNG_test -o $@ --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int
+	rm -f RNG_test
 
 # Pulizia dei file generati
 clean:
