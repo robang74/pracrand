@@ -35,7 +35,9 @@
 #ifdef _MSC_VER
 #include <intrin.h>
 #else
+#ifndef  __wasm__
 #include <x86intrin.h>
+#endif
 #endif
 using namespace PractRand;
 #include "Candidate_RNGs.h"

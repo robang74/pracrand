@@ -14,7 +14,7 @@ Actually, I change this all the time to whatever I'm looking at the moment - I s
 
 */
 
-#if defined __GNUC__
+#if defined(__GNUC__i) && ! defined(__wasm__)
 #include <x86intrin.h>
 #endif
 

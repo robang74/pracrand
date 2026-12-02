@@ -9,7 +9,7 @@
 #ifdef _MSC_VER
 #include <intrin.h>
 #endif
-#ifdef __GNUC__
+#if defined(__GNUC__) && !defined(__wasm__)
 #include <x86intrin.h>
 #endif
 #include <string>
@@ -41,7 +41,15 @@ Two functions are performed that may need to use platform-specific functionality
 using namespace PractRand;
 
 Sint64 PractRand::Internals::high_resolution_time() {
-#if defined _MSC_VER && ((defined _M_IX86 && _M_IX86 >= 500) || defined _M_X64 || defined _M_AMD64)
+#if defined(__wasm__)
+#include <chrono>
+    static auto start = std::chrono::steady_clock::now();
+    return static_cast<Uint64>(
+        std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now() - start
+        ).count()
+    );
+#elif defined _MSC_VER && ((defined _M_IX86 && _M_IX86 >= 500) || defined _M_X64 || defined _M_AMD64)
 	return __rdtsc();
 #elif defined __GNUC__
 	return __rdtsc();
@@ -128,11 +136,17 @@ bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng
 	{//libc
 		//not much entropy, but we take what we can get
 		rng->add_entropy64((Uint64)std::time(NULL));
+#if defined(__wasm__)
+		auto now_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+			std::chrono::steady_clock::now().time_since_epoch()
+		).count();
+		rng->add_entropy64(static_cast<Uint64>(now_ns));
+#else
 		rng->add_entropy64((Uint64)std::clock());
-		rng->add_entropy64((Uint64)rng);
+#endif
+		rng->add_entropy64((Uint64)(uintptr_t)rng);
 		Uint64 *p = (Uint64*)std::malloc(sizeof(Uint64));
-		rng->add_entropy64((Uint64)p);
-		//rng->add_entropy64(*p);//commented to avoid issues with memory debuggers
+		rng->add_entropy64((Uint64)(uintptr_t)p);
 		free(p);
 	}
 #endif
