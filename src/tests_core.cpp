@@ -410,7 +410,10 @@ PractRand::Tests::TestCalibrationManager::TestCalibrationManager(const PractRand
 		data[raw_data_array117[i].name][raw_data_array117[i].blocks] = new TestCalibrationData(&raw_data_array117[i]);
 	}
 	for (int i = 0; raw_data_array129[i].name; i++) {
-		data[raw_data_array129[i].name][raw_data_array129[i].blocks] = new TestCalibrationData(&raw_data_array129[i]);
+		//an entry here replaces any entry from the 117 table for the same test and length
+		TestCalibrationData*& calibration = data[raw_data_array129[i].name][raw_data_array129[i].blocks];
+		delete calibration;
+		calibration = new TestCalibrationData(&raw_data_array129[i]);
 	}
 }
 PractRand::Tests::TestCalibrationManager::~TestCalibrationManager() {
