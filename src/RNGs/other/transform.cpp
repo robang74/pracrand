@@ -129,7 +129,11 @@ namespace PractRand {
 					index = 999999;
 					source_rngs = sources;
 				}
-				MultiplexTransformRNG::~MultiplexTransformRNG() { delete buffer; buffer = nullptr; }
+				MultiplexTransformRNG::~MultiplexTransformRNG() {
+					delete buffer;
+					buffer = nullptr;
+					for (auto* source_rng : source_rngs) delete source_rng;
+				}
 
 
 				void AddToSeed::seed(Uint64 seed_low, Uint64 seed_high) {
