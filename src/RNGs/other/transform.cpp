@@ -545,7 +545,8 @@ namespace PractRand {
 					base_rng->seed(seed_low, seed_high);
 					for (int i = 0; i <= index_mask; i++) 
 						table[i] = base_rng->raw64();
-					for (int i = 0; i <= index_mask; i++) {raw64();raw64();}
+					prev = 0;
+					for (int i = 0; i <= int{index_mask}; i++) {raw64();raw64();}
 				}
 				void BaysDurhamShuffle64::walk_state(StateWalkingObject *walker) {
 					base_rng->walk_state(walker);
@@ -574,7 +575,8 @@ namespace PractRand {
 					base_rng->seed(seed_low, seed_high);
 					for (int i = 0; i <= index_mask; i++) 
 						table[i] = base_rng->raw32();
-					for (int i = 0; i <= index_mask; i++)  {raw32();raw32();}
+					prev = 0;
+					for (int i = 0; i <= int{index_mask}; i++)  {raw32();raw32();}
 				}
 				void BaysDurhamShuffle32::walk_state(StateWalkingObject *walker) {
 					base_rng->walk_state(walker);
@@ -603,7 +605,8 @@ namespace PractRand {
 					base_rng->seed(seed_low, seed_high);
 					for (int i = 0; i <= index_mask; i++) 
 						table[i] = base_rng->raw32();
-					for (int i = 0; i <= index_mask; i++)  {raw16();raw16();}
+					prev = 0;
+					for (int i = 0; i <= int{index_mask}; i++)  {raw16();raw16();}
 				}
 				void BaysDurhamShuffle16::walk_state(StateWalkingObject *walker) {
 					base_rng->walk_state(walker);
@@ -632,7 +635,8 @@ namespace PractRand {
 					base_rng->seed(seed_low, seed_high);
 					for (int i = 0; i <= index_mask; i++) 
 						table[i] = base_rng->raw32();
-					for (int i = 0; i <= index_mask; i++)  {raw8();raw8();}
+					prev = 0;
+					for (int i = 0; i <= int{index_mask}; i++)  {raw8();raw8();}
 				}
 				void BaysDurhamShuffle8::walk_state(StateWalkingObject *walker) {
 					base_rng->walk_state(walker);
