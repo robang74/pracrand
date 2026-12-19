@@ -973,40 +973,38 @@ int main(int argc, char **argv) {
 			threshold = 1;
 		}
 		else if (!std::strcmp(argv[i], "-e")) {
-			if (params_left < 1) {std::printf("command line option %s must be followed by a value\n", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			smart_thresholds = true;
-			threshold = std::atof(argv[++i]);
-			if (threshold < 0.000001 || threshold > 1000) {
-				std::printf("invalid smart threshold: -e %s (must be between 0.000001 and 1000)\n", argv[i]);
-				std::exit(0);
+			if (!parse_number(argv[++i], threshold) || threshold < 0.000001 || threshold > 1000) {
+				std::println("invalid smart threshold: -e {} (must be between 0.000001 and 1000)", argv[i]);
+				std::exit(1);
 			}
 		}
 		else if (!std::strcmp(argv[i], "-p")) {
-			if (params_left < 1) {std::printf("command line option %s must be followed by a value\n", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			smart_thresholds = false;
-			threshold = std::atof(argv[++i]);
-			if (threshold < 0.0000000001 || threshold > 1.0) {
-				std::printf("invalid p-value threshold: -p %s (must be between 0.0000000001 and 1)\n", argv[i]);
-				std::exit(0);
+			if (!parse_number(argv[++i], threshold) || threshold < 0.0000000001 || threshold > 1.0) {
+				std::println("invalid p-value threshold: -p {} (must be between 0.0000000001 and 1)", argv[i]);
+				std::exit(1);
 			}
 		}
 		//-tf FOLDING
 		//-te EXPANDED
 		else if (!std::strcmp(argv[i], "-tf")) {
-			if (params_left < 1) {std::printf("command line option %s must be followed by a value\n", argv[i]); std::exit(0);}
-			folding = std::atoi(argv[++i]);
-			if (folding < 0 || folding > 2) {
-				std::printf("invalid folding test set value: -tf %s\n", argv[i]);
-				std::exit(0);
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (!parse_number(argv[++i], folding) || folding < 0 || folding > 2) {
+				std::println("invalid folding test set value: -tf {}", argv[i]);
+				std::exit(1);
 			}
 		}
 		else if (!std::strcmp(argv[i], "-te")) {
-			if (params_left < 1) {std::printf("command line option %s must be followed by a value\n", argv[i]); std::exit(0);}
-			int expanded = std::atoi(argv[++i]);
-			test_set_index = lookup_te_value(expanded);//0 maps to 0, but other values may not map to themselves
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			int expanded = 0;
+			if (parse_number(argv[++i], expanded)) test_set_index = lookup_te_value(expanded);//0 maps to 0, but other values may not map to themselves
+			else test_set_index = -1;
 			if (test_set_index == -1) {
-				std::printf("invalid expanded test set value: -te %s\n", argv[i]);
-				std::exit(0);
+				std::println("invalid expanded test set value: -te {}", argv[i]);
+				std::exit(1);
 			}
 		}
 		//-ttnormal
@@ -1015,8 +1013,11 @@ int main(int argc, char **argv) {
 		else if (!std::strcmp(argv[i], "-ttnormal")) mode = 0;
 		else if (!std::strncmp(argv[i], "-ttseed", 7)) {
 			mode = 1;
-			seeding_bits = atoi(argv[i]+7);
-			if (seeding_bits < 0) issue_error("-ttseed### - bits negative?");
+			seeding_bits = 0;//0 means autodetect
+			if (argv[i][7] && (!parse_number(argv[i] + 7, seeding_bits) || seeding_bits < 16 || seeding_bits > 128)) {
+				std::println("invalid seed size: {} (the number of bits must be from 16 to 128)", argv[i]);
+				std::exit(1);
+			}
 		}
 		else if (!std::strcmp(argv[i], "-ttep"))     mode = 2;
 		//-tlmin LENGTH
@@ -1042,12 +1043,12 @@ int main(int argc, char **argv) {
 		else if (!std::strcmp(argv[i], "-table_alternative")) table_format = 2;
 		else if (!std::strcmp(argv[i], "-table_scoring")) table_format = 3;
 		else if (!std::strcmp(argv[i], "-seed")) {
-			if (params_left < 1) {std::printf("command line option %s must be followed by a value\n", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			seed_str = argv[++i];
 		}
 		else if (!std::strcmp(argv[i], "-skip_selftest")) do_selftest = false;
 		else {
-			std::fprintf(stderr, "unrecognized testing option: %s\naborting\n", argv[i]);
+			std::println("unrecognized parameter: {}\naborting", argv[i]);
 			std::exit(1);
 		}
 	}
@@ -1056,7 +1057,7 @@ int main(int argc, char **argv) {
 #if !defined MULTITHREADING_SUPPORTED
 	if (use_multithreading) {
 		std::printf("multithreading is not supported on this build.  If multithreading should be supported, try defining the MULTITHREADING_SUPPORTED preprocessor symbol during the build process.\n");
-		std::exit(0);
+		std::exit(1);
 	}
 #endif
 	enum {TL_MIN = 1, TL_MAX = 2, TL_SHOW = 3};//, TL_FLAG_UNSPECIFIED_UNITS = 16};
@@ -1069,21 +1070,21 @@ int main(int argc, char **argv) {
 		int params_left = argc - i - 1;
 		if (false) ;
 		else if (!std::strcmp(argv[i], "-tlmin")) {
-			if (params_left < 1) {std::printf("command line option %s must be followed by a value\n", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (length >= 0 && length < Tests::TestBlock::SIZE) { std::printf("invalid test length: %s\n", argv[i]); std::exit(0); }
+			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
 			show_min = length;
 		}
 		else if (!std::strcmp(argv[i], "-tlmax")) {
-			if (params_left < 1) {std::printf("command line option %s must be followed by a value\n", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (length >= 0 && length < Tests::TestBlock::SIZE) { std::printf("invalid test length: %s\n", argv[i]); std::exit(0); }
+			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
 			show_max = length;
 		}
 		else if (!std::strcmp(argv[i], "-tlshow")) {
-			if (params_left < 1) {std::printf("command line option %s must be followed by a value\n", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (length >= 0 && length < Tests::TestBlock::SIZE) { std::printf("invalid test length: %s\n", argv[i]); std::exit(0); }
+			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
 			if (length < 0) show_times[-length] = TL_SHOW;
 			else show_datas[Uint64(length) / Tests::TestBlock::SIZE] = TL_SHOW;
 		}
@@ -1104,7 +1105,7 @@ int main(int argc, char **argv) {
 	if (seed_str && !parse_seed(seed_str, seed_low, seed_high)) {
 		if (!(rng->get_flags() & PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED)) {
 			std::println("\"{}\" is not a valid 128 bit hexadecimal seed", seed_str);
-			std::exit(0);
+			std::exit(1);
 		}
 		// An RNG that can't be seeded, such as stdin, accepts any string as its seed.  The seed
 		// still goes to known_good, which some tests draw on, so that a rerun repeats every result.
@@ -1148,17 +1149,17 @@ int main(int argc, char **argv) {
 	}
 	else if (mode == 2) {
 		if (!(rng->get_flags() & PractRand::RNGs::FLAG::SUPPORTS_ENTROPY_ACCUMULATION)) {
-			std::printf("Entropy pooling is not supported by this RNG, so mode --ttep is invalid.\n");
-			std::printf("aborting\n");
-			std::exit(0);
+			std::println("Entropy pooling is not supported by this RNG, so mode --ttep is invalid.");
+			std::println("aborting");
+			std::exit(1);
 		}
 		rng->reset_entropy();
 		Uint64 a = rng->raw64();
 		rng->reset_entropy();
 		Uint64 b = rng->raw64();
 		if (a != b) {
-			std::printf("entropy pooling RNG \"%s\" failed basic check 1.\naborting\n", rng->get_name().c_str());
-			std::exit(0);
+			std::println("entropy pooling RNG \"{}\" failed basic check 1.\naborting", rng->get_name());
+			std::exit(1);
 		}
 		// A pool may buffer its input until flush_buffers(), so each check flushes before reading.
 		uint64_t s64 = known_good.raw64();
@@ -1177,12 +1178,12 @@ int main(int argc, char **argv) {
 		uint64_t e1 = rng->raw64();
 		uint64_t e2 = rng->raw64();
 		if (c1 != d) {
-			std::printf("entropy pooling RNG \"%s\" failed basic check 2.\naborting\n", rng->get_name().c_str());
-			std::exit(0);
+			std::println("entropy pooling RNG \"{}\" failed basic check 2.\naborting", rng->get_name());
+			std::exit(1);
 		}
 		if (c1 == e1 && c2 == e2) {
-			std::printf("entropy pooling RNG \"%s\" probably failed basic check 3.\naborting\n", rng->get_name().c_str());
-			std::exit(0);
+			std::println("entropy pooling RNG \"{}\" probably failed basic check 3.\naborting", rng->get_name());
+			std::exit(1);
 		}
 		//rng->seed(seed);
 		//	I'd like to test varying length entropy strings, but known good EPs are failing eventually when varying length is allowed for some reason

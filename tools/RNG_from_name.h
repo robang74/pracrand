@@ -2,11 +2,13 @@
 #define RNG_from_name_h
 
 namespace Special_RNGs {
-	/*template<typename Word>
-	class _stdin_reader {
-		static void read_failed() {
-			std::fprintf(stderr, "error reading standard input\n");
-			std::exit(0);
+	//reads from the named file, or from standard input if no name is given
+	template<typename Word>
+	class _file_reader {
+		void read_failed() const {
+			if (file == stdin) std::println(stderr, "error reading standard input");
+			else std::println(stderr, "error reading from file");
+			std::exit(1);
 		}
 		enum { BUFF_SIZE = 4096 / sizeof(Word) };
 		Word *pos, *end;
