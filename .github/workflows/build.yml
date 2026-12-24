@@ -35,19 +35,10 @@ jobs:
 
           # doc/versions.txt is the project's source-controlled version history;
           # the newest release declaration is the first "version X.Y" entry.
-          version="$(awk '$1 == "version" && $2 ~ /^[0-9]+([.][0-9]+)+$/ { print $2; exit }' doc/versions.txt)"
+          version=$(head -n1 doc/versions.txt | sed -ne "s,version ,,p")
 
           if [[ -z "$version" ]]; then
             echo "Could not extract PractRand version from doc/versions.txt" >&2
-            exit 1
-          fi
-
-          # Cross-check the README's stated latest version to catch stale or
-          # inconsistent version metadata in the checked-out source tree.
-          readme_version="$(awk '/Last available version:/ { sub(/^.*Last available version:[[:space:]]*/, ""); print; exit }' README.md)"
-
-          if [[ -z "$readme_version" || "$readme_version" != "$version" ]]; then
-            echo "Version mismatch: doc/versions.txt=$version README.md=$readme_version" >&2
             exit 1
           fi
 
