@@ -13,6 +13,11 @@ The PracRand source and website cpy and past fork for github with instrctions fo
 > [!NOTE]
 > 
 > Folder [`patches/`](patches/) contains the changes applied
+>
+
+- [github.com/robang74/pracrand/releases](https://github.com/robang74/pracrand/releases) for pre-built ELF64 binaries for ARM64 and X86_64 platform
+
+---
 
 ## Documentation
 
