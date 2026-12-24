@@ -6,30 +6,9 @@ namespace Special_RNGs {
 	template<typename Word>
 	class _file_reader {
 		void read_failed() const {
-			if (file == stdin) std::println(stderr, "error reading standard input");
-			else std::println(stderr, "error reading from file");
+			if (file == stdin) std::fprintf(stderr, "error reading standard input\n");
+			else std::fprintf(stderr, "error reading from file\n");
 			std::exit(1);
-		}
-		enum { BUFF_SIZE = 4096 / sizeof(Word) };
-		Word *pos, *end;
-		bool ended;
-		Word buffer[BUFF_SIZE];
-		void refill() {
-			std::size_t n = std::fread(&buffer[0], sizeof(Word), BUFF_SIZE, stdin);
-			if (n < BUFF_SIZE) ended = true;
-			if (!n) read_failed();
-			pos = &buffer[0];
-			end = &buffer[n];
-		}
-	public:
-		_stdin_reader() : ended(false) { refill(); }
-		Word read() { if (pos == end) refill(); return *(pos++); }
-	};*/
-	template<typename Word>
-	class _file_reader {
-		static void read_failed() {
-			std::fprintf(stderr, "error reading from file\n");
-			std::exit(0);
 		}
 		enum { BUFF_SIZE = 4096 / sizeof(Word) };
 		std::FILE *file;

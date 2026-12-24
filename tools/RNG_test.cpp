@@ -44,6 +44,10 @@ PractRand::RNGs::Polymorphic::hc256 known_good(PractRand::SEED_AUTO);
 
 //helpers for the test programs, to deal with RNG names, test usage, etc
 #include "RNG_from_name.h"
+#include "RNG_test_compat.h"
+
+using PractRand_CXX11::parse_number;
+using PractRand_CXX11::parse_seed;
 
 #include "TestManager.h"
 #ifdef MULTITHREADING_SUPPORTED
@@ -973,37 +977,37 @@ int main(int argc, char **argv) {
 			threshold = 1;
 		}
 		else if (!std::strcmp(argv[i], "-e")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (params_left < 1) {PractRand_CXX11::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			smart_thresholds = true;
 			if (!parse_number(argv[++i], threshold) || threshold < 0.000001 || threshold > 1000) {
-				std::println("invalid smart threshold: -e {} (must be between 0.000001 and 1000)", argv[i]);
+				PractRand_CXX11::println("invalid smart threshold: -e {} (must be between 0.000001 and 1000)", argv[i]);
 				std::exit(1);
 			}
 		}
 		else if (!std::strcmp(argv[i], "-p")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (params_left < 1) {PractRand_CXX11::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			smart_thresholds = false;
 			if (!parse_number(argv[++i], threshold) || threshold < 0.0000000001 || threshold > 1.0) {
-				std::println("invalid p-value threshold: -p {} (must be between 0.0000000001 and 1)", argv[i]);
+				PractRand_CXX11::println("invalid p-value threshold: -p {} (must be between 0.0000000001 and 1)", argv[i]);
 				std::exit(1);
 			}
 		}
 		//-tf FOLDING
 		//-te EXPANDED
 		else if (!std::strcmp(argv[i], "-tf")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (params_left < 1) {PractRand_CXX11::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			if (!parse_number(argv[++i], folding) || folding < 0 || folding > 2) {
-				std::println("invalid folding test set value: -tf {}", argv[i]);
+				PractRand_CXX11::println("invalid folding test set value: -tf {}", argv[i]);
 				std::exit(1);
 			}
 		}
 		else if (!std::strcmp(argv[i], "-te")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (params_left < 1) {PractRand_CXX11::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			int expanded = 0;
 			if (parse_number(argv[++i], expanded)) test_set_index = lookup_te_value(expanded);//0 maps to 0, but other values may not map to themselves
 			else test_set_index = -1;
 			if (test_set_index == -1) {
-				std::println("invalid expanded test set value: -te {}", argv[i]);
+				PractRand_CXX11::println("invalid expanded test set value: -te {}", argv[i]);
 				std::exit(1);
 			}
 		}
@@ -1015,7 +1019,7 @@ int main(int argc, char **argv) {
 			mode = 1;
 			seeding_bits = 0;//0 means autodetect
 			if (argv[i][7] && (!parse_number(argv[i] + 7, seeding_bits) || seeding_bits < 16 || seeding_bits > 128)) {
-				std::println("invalid seed size: {} (the number of bits must be from 16 to 128)", argv[i]);
+				PractRand_CXX11::println("invalid seed size: {} (the number of bits must be from 16 to 128)", argv[i]);
 				std::exit(1);
 			}
 		}
@@ -1043,12 +1047,12 @@ int main(int argc, char **argv) {
 		else if (!std::strcmp(argv[i], "-table_alternative")) table_format = 2;
 		else if (!std::strcmp(argv[i], "-table_scoring")) table_format = 3;
 		else if (!std::strcmp(argv[i], "-seed")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (params_left < 1) {PractRand_CXX11::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			seed_str = argv[++i];
 		}
 		else if (!std::strcmp(argv[i], "-skip_selftest")) do_selftest = false;
 		else {
-			std::println("unrecognized parameter: {}\naborting", argv[i]);
+			PractRand_CXX11::println("unrecognized parameter: {}\naborting", argv[i]);
 			std::exit(1);
 		}
 	}
@@ -1070,21 +1074,21 @@ int main(int argc, char **argv) {
 		int params_left = argc - i - 1;
 		if (false) ;
 		else if (!std::strcmp(argv[i], "-tlmin")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (params_left < 1) {PractRand_CXX11::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
+			if (!length) {PractRand_CXX11::println("invalid test length: {}", argv[i]);std::exit(1);}
 			show_min = length;
 		}
 		else if (!std::strcmp(argv[i], "-tlmax")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (params_left < 1) {PractRand_CXX11::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
+			if (!length) {PractRand_CXX11::println("invalid test length: {}", argv[i]);std::exit(1);}
 			show_max = length;
 		}
 		else if (!std::strcmp(argv[i], "-tlshow")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
+			if (params_left < 1) {PractRand_CXX11::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
+			if (!length) {PractRand_CXX11::println("invalid test length: {}", argv[i]);std::exit(1);}
 			if (length < 0) show_times[-length] = TL_SHOW;
 			else show_datas[Uint64(length) / Tests::TestBlock::SIZE] = TL_SHOW;
 		}
@@ -1098,14 +1102,13 @@ int main(int argc, char **argv) {
 	TimeUnit start_clock = get_time();
 
 	PractRand::RNGs::Polymorphic::hc256 known_good(PractRand::SEED_AUTO);
-	const auto start_time = std::chrono::steady_clock::now();
 
 	uint64_t seed_low = known_good.raw32();//128 bit space, as that's what the interface accepts, but 32 bit random value so that by default it's not too onerous to record/compare/whatever the value by hand
 	uint64_t seed_high = 0;
 	if (seed_str && !parse_seed(seed_str, seed_low, seed_high)) {
 		if (!(rng->get_flags() & PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED)) {
-			std::println("\"{}\" is not a valid 128 bit hexadecimal seed", seed_str);
-			std::exit(1);
+			PractRand_CXX11::println("\"{}\" is not a valid 128 bit hexadecimal seed", seed_str);
+ 			std::exit(1);
 		}
 		// An RNG that can't be seeded, such as stdin, accepts any string as its seed.  The seed
 		// still goes to known_good, which some tests draw on, so that a rerun repeats every result.
@@ -1149,8 +1152,8 @@ int main(int argc, char **argv) {
 	}
 	else if (mode == 2) {
 		if (!(rng->get_flags() & PractRand::RNGs::FLAG::SUPPORTS_ENTROPY_ACCUMULATION)) {
-			std::println("Entropy pooling is not supported by this RNG, so mode --ttep is invalid.");
-			std::println("aborting");
+			PractRand_CXX11::println("Entropy pooling is not supported by this RNG, so mode --ttep is invalid.");
+			PractRand_CXX11::println("aborting");
 			std::exit(1);
 		}
 		rng->reset_entropy();
@@ -1158,7 +1161,7 @@ int main(int argc, char **argv) {
 		rng->reset_entropy();
 		Uint64 b = rng->raw64();
 		if (a != b) {
-			std::println("entropy pooling RNG \"{}\" failed basic check 1.\naborting", rng->get_name());
+			PractRand_CXX11::println("entropy pooling RNG \"{}\" failed basic check 1.\naborting", rng->get_name());
 			std::exit(1);
 		}
 		// A pool may buffer its input until flush_buffers(), so each check flushes before reading.
@@ -1178,11 +1181,11 @@ int main(int argc, char **argv) {
 		uint64_t e1 = rng->raw64();
 		uint64_t e2 = rng->raw64();
 		if (c1 != d) {
-			std::println("entropy pooling RNG \"{}\" failed basic check 2.\naborting", rng->get_name());
+			PractRand_CXX11::println("entropy pooling RNG \"{}\" failed basic check 2.\naborting", rng->get_name());
 			std::exit(1);
 		}
 		if (c1 == e1 && c2 == e2) {
-			std::println("entropy pooling RNG \"{}\" probably failed basic check 3.\naborting", rng->get_name());
+			PractRand_CXX11::println("entropy pooling RNG \"{}\" probably failed basic check 3.\naborting", rng->get_name());
 			std::exit(1);
 		}
 		//rng->seed(seed);
