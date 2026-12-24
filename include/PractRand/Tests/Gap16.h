@@ -38,7 +38,7 @@ namespace PractRand {
 
 		class LimitedBigGapPrototype : public TestBaseclass {
 		public:
-			LimitedBigGapPrototype() { last = NULL; }
+			LimitedBigGapPrototype() { first = NULL; last = NULL; }
 			virtual void init(PractRand::RNGs::vRNG *known_good);
 			virtual void deinit();
 			virtual std::string get_name() const;// {return std::string("LG64");}

@@ -938,8 +938,8 @@ void PractRand::Tests::LimitedBigGapPrototype::init(PractRand::RNGs::vRNG *known
 	TestBaseclass::init(known_good);
 }
 void PractRand::Tests::LimitedBigGapPrototype::deinit() {
-	delete[] last;
-	delete[] first;
+	delete[] last; last = NULL;
+	delete[] first; first = NULL;
 }
 long PractRand::Tests::LimitedBigGapPrototype::distance_to_bucket(Uint64 gap_value) {
 	long rv = ilog2_64(gap_value);
