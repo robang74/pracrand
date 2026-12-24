@@ -1328,9 +1328,10 @@ void PractRand::Tests::DistC7::test_blocks(TestBlock *data, int numblocks) {
 //gives -inf and would make DistC7's :indep result NaN.  suspicion_to_pvalue() maps a
 //suspicion below 0 to 2^(suspicion-1), so the log comes from the suspicion there instead.
 static double log_pvalue(const PractRand::TestResult& result) {
+	static const double ln2_val = std::log(2.0);
 	double p = result.get_pvalue();
 	if (p > 0) return std::log(p);
-	return (result.get_suspicion() - 1) * std::numbers::ln2;
+	return (result.get_suspicion() - 1) * ln2_val;
 }
 void PractRand::Tests::DistC7::get_results(std::vector<TestResult>& results) {
 	unsigned long initial_results_size = results.size();
