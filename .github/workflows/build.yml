@@ -1,0 +1,255 @@
+#
+# (c) 2026,	Roberto A. Foglietta <roberto.foglietta@gmail.com>, GPLv3
+#
+
+name: build-static
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Create a GitHub Release
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Read PractRand version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Extract version from source tree
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # doc/versions.txt is the project's source-controlled version history;
+          # the newest release declaration is the first "version X.Y" entry.
+          version="$(awk '$1 == "version" && $2 ~ /^[0-9]+([.][0-9]+)+$/ { print $2; exit }' doc/versions.txt)"
+
+          if [[ -z "$version" ]]; then
+            echo "Could not extract PractRand version from doc/versions.txt" >&2
+            exit 1
+          fi
+
+          # Cross-check the README's stated latest version to catch stale or
+          # inconsistent version metadata in the checked-out source tree.
+          readme_version="$(awk '/Last available version:/ { sub(/^.*Last available version:[[:space:]]*/, ""); print; exit }' README.md)"
+
+          if [[ -z "$readme_version" || "$readme_version" != "$version" ]]; then
+            echo "Version mismatch: doc/versions.txt=$version README.md=$readme_version" >&2
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Building PractRand version: $version"
+
+  build:
+    name: Build static ${{ matrix.arch }} (Alpine 3.24)
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            docker_platform: linux/amd64
+            alpine_arch: x86_64
+            elf_machine: Advanced Micro Devices X86-64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            docker_platform: linux/arm64
+            alpine_arch: aarch64
+            elf_machine: AArch64
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Build static executables in native Alpine 3.24
+        env:
+          PR_VERSION: ${{ needs.prepare.outputs.version }}
+          BUILD_ARCH: ${{ matrix.arch }}
+          DOCKER_PLATFORM: ${{ matrix.docker_platform }}
+          ALPINE_ARCH: ${{ matrix.alpine_arch }}
+          ELF_MACHINE: ${{ matrix.elf_machine }}
+        run: |
+          set -euo pipefail
+
+          docker run --rm --platform "$DOCKER_PLATFORM" \
+            -e PR_VERSION="$PR_VERSION" \
+            -e BUILD_ARCH="$BUILD_ARCH" \
+            -e ALPINE_ARCH="$ALPINE_ARCH" \
+            -e ELF_MACHINE="$ELF_MACHINE" \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            alpine:3.24 sh -euxc '
+              apk add --no-cache build-base binutils coreutils file gzip
+
+              test "$(apk --print-arch)" = "$ALPINE_ARCH"
+
+              # Build every command-line tool documented by this repository.
+              # The link option is global for this link only: fail rather than
+              # silently producing a dynamically linked executable.
+              make distclean
+              make -j"$(nproc)" all LDFLAGS="-static -Wl,--gc-sections"
+
+              for binary in RNG_test RNG_benchmark RNG_output; do
+                test -x "$binary"
+
+                file_output="$(file "$binary")"
+                printf "%s\n" "$file_output"
+
+                readelf -h "$binary" | grep -Eq "Class:[[:space:]]+ELF64"
+                elf_machine="$(readelf -h "$binary" | sed -n "s/^[[:space:]]*Machine:[[:space:]]*//p")"
+                test "$elf_machine" = "$ELF_MACHINE"
+
+                if readelf -l "$binary" | grep -q INTERP; then
+                  echo "ERROR: $binary requests a dynamic ELF interpreter" >&2
+                  exit 1
+                fi
+
+                if readelf -d "$binary" 2>/dev/null | grep -q "(NEEDED)"; then
+                  echo "ERROR: $binary has dynamic shared-library dependencies" >&2
+                  exit 1
+                fi
+
+                artifact="${binary}-static-${BUILD_ARCH}-${PR_VERSION}.gz"
+                gzip -9 -n -c "$binary" > "$artifact"
+                gzip -t "$artifact"
+              done
+
+              # Publish the static PractRand library as well as the tools.
+              ar t libPractRand.a >/dev/null
+              gzip -9 -n -c libPractRand.a > "libPractRand-static-${BUILD_ARCH}-${PR_VERSION}.a.gz"
+              gzip -t "libPractRand-static-${BUILD_ARCH}-${PR_VERSION}.a.gz"
+
+              ls -lh RNG_test RNG_benchmark RNG_output libPractRand.a \
+                *-static-${BUILD_ARCH}-${PR_VERSION}*.gz
+            '
+
+      - name: Upload static binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: practrand-static-${{ matrix.arch }}-${{ needs.prepare.outputs.version }}
+          path: |
+            RNG_test-static-${{ matrix.arch }}-${{ needs.prepare.outputs.version }}.gz
+            RNG_benchmark-static-${{ matrix.arch }}-${{ needs.prepare.outputs.version }}.gz
+            RNG_output-static-${{ matrix.arch }}-${{ needs.prepare.outputs.version }}.gz
+            libPractRand-static-${{ matrix.arch }}-${{ needs.prepare.outputs.version }}.a.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+  publish-release:
+    name: Publish GitHub Release
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    needs:
+      - prepare
+      - build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out the exact source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Download amd64 binaries
+        uses: actions/download-artifact@v8
+        with:
+          name: practrand-static-amd64-${{ needs.prepare.outputs.version }}
+          path: release-assets
+
+      - name: Download arm64 binaries
+        uses: actions/download-artifact@v8
+        with:
+          name: practrand-static-arm64-${{ needs.prepare.outputs.version }}
+          path: release-assets
+
+      - name: Generate release tag from HEAD
+        id: release-meta
+        shell: bash
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          # Use exactly the first seven hexadecimal characters of the built HEAD.
+          tag="${HEAD_SHA:0:7}"
+          if [[ ! "$tag" =~ ^[0-9a-fA-F]{7}$ ]]; then
+            echo "Invalid commit SHA: $HEAD_SHA" >&2
+            exit 1
+          fi
+
+          for arch in amd64 arm64; do
+            for binary in RNG_test RNG_benchmark RNG_output; do
+              asset="${binary}-static-${arch}-${VERSION}.gz"
+              test -s "release-assets/$asset"
+            done
+            test -s "release-assets/libPractRand-static-${arch}-${VERSION}.a.gz"
+          done
+
+          if [[ "$(git rev-parse HEAD)" != "$HEAD_SHA" ]]; then
+            echo "Checked-out commit does not match workflow HEAD" >&2
+            exit 1
+          fi
+
+          # Reuse an existing tag only if it points to this exact commit.
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            tagged_commit="$(git rev-parse "$tag^{commit}")"
+            if [[ "$tagged_commit" != "$HEAD_SHA" ]]; then
+              echo "Tag $tag already exists but points to $tagged_commit, not $HEAD_SHA" >&2
+              exit 1
+            fi
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$tag" "$HEAD_SHA" -m "PractRand $VERSION ($HEAD_SHA)"
+            git push origin "refs/tags/$tag"
+          fi
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Creating PractRand $VERSION release for $HEAD_SHA (tag: $tag)"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.release-meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: PractRand ${{ needs.prepare.outputs.version }} (${{ steps.release-meta.outputs.tag }})
+          body: |
+            Static amd64 and arm64 builds of PractRand version ${{ needs.prepare.outputs.version }}.
+
+            Executables: RNG_test, RNG_benchmark, RNG_output.
+            Static library: libPractRand.a.
+            Build environment: Alpine Linux 3.24 (native amd64 and arm64 runners).
+
+            Source commit: ${{ github.sha }}
+            Tag: ${{ steps.release-meta.outputs.tag }}
+          files: |
+            release-assets/RNG_test-static-amd64-${{ needs.prepare.outputs.version }}.gz
+            release-assets/RNG_benchmark-static-amd64-${{ needs.prepare.outputs.version }}.gz
+            release-assets/RNG_output-static-amd64-${{ needs.prepare.outputs.version }}.gz
+            release-assets/libPractRand-static-amd64-${{ needs.prepare.outputs.version }}.a.gz
+            release-assets/RNG_test-static-arm64-${{ needs.prepare.outputs.version }}.gz
+            release-assets/RNG_benchmark-static-arm64-${{ needs.prepare.outputs.version }}.gz
+            release-assets/RNG_output-static-arm64-${{ needs.prepare.outputs.version }}.gz
+            release-assets/libPractRand-static-arm64-${{ needs.prepare.outputs.version }}.a.gz
+          fail_on_unmatched_files: true
+          token: ${{ secrets.GITHUB_TOKEN }}
