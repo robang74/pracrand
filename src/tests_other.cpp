@@ -952,7 +952,7 @@ void PractRand::Tests::LimitedBigGapPrototype::bucket_to_distance_range(long dis
 	max_distance = (min_distance << 1) - 1;
 }
 void PractRand::Tests::LimitedBigGapPrototype::test_blocks(TestBlock* data, int numblocks) {
-	while (numblocks >= 65536) {
+	while (numblocks > 65536) {
 		test_blocks(data, 65536);
 		data += 65536;
 		numblocks -= 65536;
@@ -4884,8 +4884,10 @@ void PractRand::Tests::NearSeq2::Bucket::reset() {
 void PractRand::Tests::NearSeq2::deinit() {
 	delete[] lookup_table1;
 	delete[] lookup_table2;
+	delete[] lookup_table3;
 	lookup_table1 = NULL;
 	lookup_table2 = NULL;
+	lookup_table3 = NULL;
 	TestBaseclass::deinit();
 }
 std::string PractRand::Tests::NearSeq2::get_name() const {
@@ -5856,6 +5858,7 @@ void PractRand::Tests::NearSeq3::test_blocks(TestBlock *data, int numblocks) {
 		;;;;; DO_MID_LEVEL(countA, count0, countA, 1, 14)
 		;;;;;;;;;; DO_MID_LEVEL(countA, count1, countA, 2, 12)
 		;;;;;;;;;;;;;;; DO_MID_LEVEL(countA, count2, countA, 3, 8)
+		double core_variance = 0;
 		;;;;;;;;;;;;;;;;;;;; DO_MID_LEVEL(countA, count3, countA, 4, 0)
 		handle_excess_sizes(4, countA, &p[16]);
 		p += 16;
@@ -5870,6 +5873,7 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult> &results) {
 /*		if (!DUMP_ALL_ON_THRESHOLD_CHANGE) {
 			for (long oi = 0; oi < psd.old_thresholds.size(); oi++) {
 				ScoringData &data = psd.old_thresholds[oi];
+				core_variance += data.core_count;
 				results.push_back(TestResult("NS3[" + sis + ":hw-:" + std::to_string(oi) + "]", data.score_hw_pre, -math_normaldist_to_suspicion(data.score_hw_pre), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
 				results.push_back(TestResult("NS3[" + sis + ":hw0:" + std::to_string(oi) + "]", data.score_hw_core, -math_normaldist_to_suspicion(data.score_hw_core), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
 				results.push_back(TestResult("NS3[" + sis + ":hw+:" + std::to_string(oi) + "]", data.score_hw_post, -math_normaldist_to_suspicion(data.score_hw_post), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
@@ -6737,7 +6741,7 @@ void PractRand::Tests::TripleMirrorCoup::init(PractRand::RNGs::vRNG *known_good)
 	blocks_till_next_pass = blocks_per_pass - 1;
 	TestBaseclass::init(known_good);
 	if (SIZE1 + SIZE2 + SIZE3 < 6) issue_error("TrippleMirrorCoup - we have a problem");
-	for (int i = 0; i < 1 << (TOTAL_INDEX_BITS >> 6); i++) coup_masks[i] = 0;
+	for (int i = 0; i < 1 << (TOTAL_INDEX_BITS - 6); i++) coup_masks[i] = 0;
 	for (int i = 0; i < COUP_BUCKETS; i++) coup_counts[i] = 0;
 	pass_number = 0;
 	for (int i = 0; i < (1 << POSITIONS_L2); i++) coup_last[i] = 0;
@@ -6815,7 +6819,7 @@ void PractRand::Tests::TripleMirrorCoup::test_blocks(TestBlock *data, int numblo
 				index |= ((unsigned long)(b & ((1 << SIZE2) - 1))) << (SIZE3);
 				index |= ((unsigned long)(c & ((1 << SIZE3) - 1))) << (0);
 				counts.increment(index);
-				if (0 == ~(coup_masks[index >> 6] |= (index & 63))) {
+				if (0 == ~(coup_masks[index >> 6] |= (Uint64(1) << (index & 63)))) {
 					//we *might* have completed a coupon set here
 					bool completion = true;
 					unsigned long region_end = (base_index + (1 << (SIZE1 + SIZE2 + SIZE3))) >> 6;

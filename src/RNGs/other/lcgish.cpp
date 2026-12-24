@@ -323,7 +323,7 @@ namespace PractRand {
 				}
 				std::string np2lcg16_varqual::get_name() const {
 					std::ostringstream str;
-					str << "np2lcg(16," << m << "," << a << "," << c << ")";
+					str << "np2lcg(32," << m << "," << a << "," << c << ")";
 					return str.str();
 				}
 				void np2lcg16_varqual::walk_state(StateWalkingObject *s) {
