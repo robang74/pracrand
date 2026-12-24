@@ -1,0 +1,66 @@
+From 00a920e4996ea6159237c6a887ce76bab7ed28bc Mon Sep 17 00:00:00 2001
+From: "Roberto A. Foglietta" <roberto.foglietta@gmail.com>
+Date: Thu, 24 Dec 2026 18:15:57 +0100
+Subject: [PATCH 2/5] src/platform_specifics.cpp: porting to ARM64 platform,
+ fix
+
+Signed-off-by: Roberto A. Foglietta <roberto.foglietta@gmail.com>
+---
+ Makefile                   |  1 +
+ src/platform_specifics.cpp | 17 ++++++++++-------
+ 2 files changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index 7035d60..92cf333 100644
+--- a/Makefile
++++ b/Makefile
+@@ -6,6 +6,7 @@
+ CXX      ?= $(CCPREFIX)g++
+ CXXFLAGS  = -O3 -g0 -s -I include -pthread -std=gnu++11 $(CCSYSROOT)
+ CXXFLAGS += -ffunction-sections -fdata-sections -fno-exceptions # -flto
++CXXFLAGS += -Wno-format-zero-length
+ LDFLAGS  += -Wl,--gc-sections -fno-exceptions # -static # -flto
+ AR       ?= $(CCPREFIX)gcc-ar
+ NM       ?= $(CCPREFIX)gcc-nm
+diff --git a/src/platform_specifics.cpp b/src/platform_specifics.cpp
+index 018684c..8340fcc 100644
+--- a/src/platform_specifics.cpp
++++ b/src/platform_specifics.cpp
+@@ -5,13 +5,12 @@
+ #elif defined __APPLE__ && defined __MACH__
+ #include <libkern/OSAtomic.h>
+ #include <cstdint>
+-#endif
+-#ifdef _MSC_VER
+-#include <intrin.h>
+-#endif
+-#if defined(__GNUC__) && !defined(__wasm__)
++#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+ #include <x86intrin.h>
++#elif defined _MSC_VER
++#include <intrin.h>
+ #endif
++
+ #include <string>
+ #include <ctime>
+ #include <chrono>
+@@ -51,10 +50,14 @@ Sint64 PractRand::Internals::high_resolution_time() {
+     );
+ #elif defined _MSC_VER && ((defined _M_IX86 && _M_IX86 >= 500) || defined _M_X64 || defined _M_AMD64)
+ 	return __rdtsc();
+-#elif defined __GNUC__
++#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+ 	return __rdtsc();
+ #else
+-	return std::chrono::high_resolution_clock();
++	return static_cast<Sint64>(
++		std::chrono::duration_cast<std::chrono::nanoseconds>(
++			std::chrono::steady_clock::now().time_since_epoch()
++		).count()
++	);
+ #endif
+ }
+ 
+-- 
+2.34.1
+

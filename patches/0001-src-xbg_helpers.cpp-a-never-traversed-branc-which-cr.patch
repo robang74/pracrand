@@ -1,0 +1,126 @@
+From 6078f909e1cc8d8792a84c373e31c91c45c8ba06 Mon Sep 17 00:00:00 2001
+From: "Roberto A. Foglietta" <roberto.foglietta@gmail.com>
+Date: Thu, 24 Dec 2026 18:20:00 +0100
+Subject: [PATCH 1/5] src/xbg_helpers.cpp: a never traversed branc which
+ creates warnings, fix
+
+Signed-off-by: Roberto A. Foglietta <roberto.foglietta@gmail.com>
+---
+ src/xbg_helpers.cpp | 66 ---------------------------------------------
+ 1 file changed, 66 deletions(-)
+
+diff --git a/src/xbg_helpers.cpp b/src/xbg_helpers.cpp
+index 8179a55..5f7bbf0 100644
+--- a/src/xbg_helpers.cpp
++++ b/src/xbg_helpers.cpp
+@@ -649,15 +649,6 @@ namespace PractRand {
+ 				if (sizeof(rv) == sizeof(Word)) {
+ 					rv = data[y * ww + xw];
+ 				}
+-				else if (sizeof(rv) > sizeof(Word)) {
+-					enum {
+-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
+-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
+-					};
+-					xw <<= L2DIFF;
+-					rv = data[y * ww + xw + RATIO - 1];
+-					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
+-				}
+ 				else if (sizeof(rv) < sizeof(Word)) {
+ 					enum {
+ 						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value,
+@@ -672,15 +663,6 @@ namespace PractRand {
+ 				if (sizeof(rv) == sizeof(Word)) {
+ 					rv = data[y * ww + xw];
+ 				}
+-				else if (sizeof(rv) > sizeof(Word)) {
+-					enum {
+-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
+-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
+-					};
+-					xw <<= L2DIFF;
+-					rv = data[y * ww + xw + RATIO - 1];
+-					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
+-				}
+ 				else if (sizeof(rv) < sizeof(Word)) {
+ 					enum {
+ 						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value,
+@@ -695,15 +677,6 @@ namespace PractRand {
+ 				if (sizeof(rv) == sizeof(Word)) {
+ 					rv = data[y * ww + xw];
+ 				}
+-				else if (sizeof(rv) > sizeof(Word)) {
+-					enum {
+-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
+-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
+-					};
+-					xw <<= L2DIFF;
+-					rv = data[y * ww + xw + RATIO - 1];
+-					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
+-				}
+ 				else if (sizeof(rv) < sizeof(Word)) {
+ 					enum {
+ 						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value,
+@@ -717,19 +690,6 @@ namespace PractRand {
+ 				if (sizeof(value) == sizeof(Word)) {
+ 					data[y * ww + xw] = value;
+ 				}
+-				else if (sizeof(value) > sizeof(Word)) {
+-					enum {
+-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
+-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
+-					};
+-					xw <<= L2DIFF;
+-					int shift = 0;
+-					data[y * ww + xw + 0] = Word(value >> shift);
+-					for (int i = 1; i < RATIO; i++) {
+-						shift += 8 * sizeof(Word);
+-						data[y * ww + xw + i] = Word(value >> shift);
+-					}
+-				}
+ 				else if (sizeof(value) < sizeof(Word)) {
+ 					enum {
+ 						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
+@@ -746,19 +706,6 @@ namespace PractRand {
+ 				if (sizeof(value) == sizeof(Word)) {
+ 					data[y * ww + xw] = value;
+ 				}
+-				else if (sizeof(value) > sizeof(Word)) {
+-					enum {
+-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
+-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
+-					};
+-					xw <<= L2DIFF;
+-					int shift = 0;
+-					data[y * ww + xw + 0] = Word(value >> shift);
+-					for (int i = 1; i < RATIO; i++) {
+-						shift += 8 * sizeof(Word);
+-						data[y * ww + xw + i] = Word(value >> shift);
+-					}
+-				}
+ 				else if (sizeof(value) < sizeof(Word)) {
+ 					enum {
+ 						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(value)>::value,
+@@ -775,19 +722,6 @@ namespace PractRand {
+ 				if (sizeof(value) == sizeof(Word)) {
+ 					data[y * ww + xw] = value;
+ 				}
+-				else if (sizeof(value) > sizeof(Word)) {
+-					enum {
+-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
+-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
+-					};
+-					xw <<= L2DIFF;
+-					int shift = 0;
+-					data[y * ww + xw + 0] = Word(value >> shift);
+-					for (int i = 1; i < RATIO; i++) {
+-						shift += 8 * sizeof(Word);
+-						data[y * ww + xw + i] = Word(value >> shift);
+-					}
+-				}
+ 				else if (sizeof(value) < sizeof(Word)) {
+ 					enum {
+ 						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(value)>::value,
+-- 
+2.34.1
+

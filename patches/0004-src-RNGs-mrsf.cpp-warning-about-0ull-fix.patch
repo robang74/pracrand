@@ -1,0 +1,26 @@
+From 840fb2c48e1de88062a84bb8aa187b7f95a935d5 Mon Sep 17 00:00:00 2001
+From: "Roberto A. Foglietta" <roberto.foglietta@gmail.com>
+Date: Thu, 24 Dec 2026 18:16:21 +0100
+Subject: [PATCH 4/5] src/RNGs/mrsf.cpp: warning about ~0ull, fix
+
+Signed-off-by: Roberto A. Foglietta <roberto.foglietta@gmail.com>
+---
+ src/RNGs/mrsf.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/RNGs/mrsf.cpp b/src/RNGs/mrsf.cpp
+index f7613d0..8e4b9da 100644
+--- a/src/RNGs/mrsf.cpp
++++ b/src/RNGs/mrsf.cpp
+@@ -198,7 +198,7 @@ void PractRand::RNGs::Raw::mrsf32::seed_fast(Uint64 s) {
+ void PractRand::RNGs::Raw::mrsf32::walk_state(StateWalkingObject *walker) {
+ 	walker->handle(a);
+ 	walker->handle(b);
+-	if (!a && !b) a = b = ~0ull;// zero is a forbidden state for the current version of the algorithm
++	if (!a && !b) a = b = ~Uint32(0);// zero is a forbidden state for the current version of the algorithm
+ }
+ 
+ 
+-- 
+2.34.1
+
