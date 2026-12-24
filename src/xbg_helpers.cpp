@@ -649,15 +649,6 @@ namespace PractRand {
 				if (sizeof(rv) == sizeof(Word)) {
 					rv = data[y * ww + xw];
 				}
-				else if (sizeof(rv) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
-					xw <<= L2DIFF;
-					rv = data[y * ww + xw + RATIO - 1];
-					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
-				}
 				else if (sizeof(rv) < sizeof(Word)) {
 					enum {
 						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value,
@@ -671,15 +662,6 @@ namespace PractRand {
 				Uint32 rv;
 				if (sizeof(rv) == sizeof(Word)) {
 					rv = data[y * ww + xw];
-				}
-				else if (sizeof(rv) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
-					xw <<= L2DIFF;
-					rv = data[y * ww + xw + RATIO - 1];
-					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
 				}
 				else if (sizeof(rv) < sizeof(Word)) {
 					enum {
@@ -695,15 +677,6 @@ namespace PractRand {
 				if (sizeof(rv) == sizeof(Word)) {
 					rv = data[y * ww + xw];
 				}
-				else if (sizeof(rv) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
-					xw <<= L2DIFF;
-					rv = data[y * ww + xw + RATIO - 1];
-					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
-				}
 				else if (sizeof(rv) < sizeof(Word)) {
 					enum {
 						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value,
@@ -716,19 +689,6 @@ namespace PractRand {
 			void BitMatrix::raw64_write(long xw, long y, Uint64 value) {
 				if (sizeof(value) == sizeof(Word)) {
 					data[y * ww + xw] = value;
-				}
-				else if (sizeof(value) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
-					xw <<= L2DIFF;
-					int shift = 0;
-					data[y * ww + xw + 0] = Word(value >> shift);
-					for (int i = 1; i < RATIO; i++) {
-						shift += 8 * sizeof(Word);
-						data[y * ww + xw + i] = Word(value >> shift);
-					}
 				}
 				else if (sizeof(value) < sizeof(Word)) {
 					enum {
@@ -746,19 +706,6 @@ namespace PractRand {
 				if (sizeof(value) == sizeof(Word)) {
 					data[y * ww + xw] = value;
 				}
-				else if (sizeof(value) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
-					xw <<= L2DIFF;
-					int shift = 0;
-					data[y * ww + xw + 0] = Word(value >> shift);
-					for (int i = 1; i < RATIO; i++) {
-						shift += 8 * sizeof(Word);
-						data[y * ww + xw + i] = Word(value >> shift);
-					}
-				}
 				else if (sizeof(value) < sizeof(Word)) {
 					enum {
 						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(value)>::value,
@@ -774,19 +721,6 @@ namespace PractRand {
 			void BitMatrix::raw16_write(long xw, long y, Uint16 value) {
 				if (sizeof(value) == sizeof(Word)) {
 					data[y * ww + xw] = value;
-				}
-				else if (sizeof(value) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
-					xw <<= L2DIFF;
-					int shift = 0;
-					data[y * ww + xw + 0] = Word(value >> shift);
-					for (int i = 1; i < RATIO; i++) {
-						shift += 8 * sizeof(Word);
-						data[y * ww + xw + i] = Word(value >> shift);
-					}
 				}
 				else if (sizeof(value) < sizeof(Word)) {
 					enum {
