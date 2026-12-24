@@ -35,7 +35,7 @@ jobs:
 
           # doc/versions.txt is the project's source-controlled version history;
           # the newest release declaration is the first "version X.Y" entry.
-          version=$(head -n1 doc/versions.txt | sed -ne "s,version ,,p")
+          version=$(head -n1 doc/versions.txt | sed -ne "s,version ,,p" | tr -d '\r')
 
           if [[ -z "$version" ]]; then
             echo "Could not extract PractRand version from doc/versions.txt" >&2
