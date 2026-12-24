@@ -5,13 +5,12 @@
 #elif defined __APPLE__ && defined __MACH__
 #include <libkern/OSAtomic.h>
 #include <cstdint>
-#endif
-#ifdef _MSC_VER
+#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+#include <x86intrin.h>
+#elif defined _MSC_VER
 #include <intrin.h>
 #endif
-#if defined(__GNUC__) && !defined(__wasm__)
-#include <x86intrin.h>
-#endif
+
 #include <string>
 #include <ctime>
 #include <chrono>
@@ -51,10 +50,14 @@ Sint64 PractRand::Internals::high_resolution_time() {
     );
 #elif defined _MSC_VER && ((defined _M_IX86 && _M_IX86 >= 500) || defined _M_X64 || defined _M_AMD64)
 	return __rdtsc();
-#elif defined __GNUC__
+#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
 	return __rdtsc();
 #else
-	return std::chrono::high_resolution_clock();
+	return static_cast<Sint64>(
+		std::chrono::duration_cast<std::chrono::nanoseconds>(
+			std::chrono::steady_clock::now().time_since_epoch()
+		).count()
+	);
 #endif
 }
 

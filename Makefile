@@ -6,6 +6,7 @@
 CXX      ?= $(CCPREFIX)g++
 CXXFLAGS  = -O3 -g0 -s -I include -pthread -std=gnu++11 $(CCSYSROOT)
 CXXFLAGS += -ffunction-sections -fdata-sections -fno-exceptions # -flto
+CXXFLAGS += -Wno-format-zero-length
 LDFLAGS  += -Wl,--gc-sections -fno-exceptions # -static # -flto
 AR       ?= $(CCPREFIX)gcc-ar
 NM       ?= $(CCPREFIX)gcc-nm
