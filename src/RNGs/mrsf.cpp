@@ -198,7 +198,7 @@ void PractRand::RNGs::Raw::mrsf32::seed_fast(Uint64 s) {
 void PractRand::RNGs::Raw::mrsf32::walk_state(StateWalkingObject *walker) {
 	walker->handle(a);
 	walker->handle(b);
-	if (!a && !b) a = b = ~0ull;// zero is a forbidden state for the current version of the algorithm
+	if (!a && !b) a = b = ~Uint32(0);// zero is a forbidden state for the current version of the algorithm
 }
 
 
