@@ -10,6 +10,10 @@ The PracRand source and website cpy and past fork for github with instrctions fo
   - `MD5: 624221574e8f43754c823db89057a089`
 - Last available version: 0.96
 
+> [!NOTE]
+> 
+> Folder [`patches/`](patches/) contains the changes applied
+
 ## Documentation
 
 - [PractRand.txt](doc/PractRand.txt) - overall features, lists of competitors
