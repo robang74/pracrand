@@ -94,7 +94,7 @@ jobs:
               # The link option is global for this link only: fail rather than
               # silently producing a dynamically linked executable.
               make distclean
-              make -j"$(nproc)" all LDFLAGS="-static -Wl,--gc-sections"
+              make -j$(nproc) all LDFLAGS="-static -Wl,--gc-sections"
 
               for binary in RNG_test RNG_benchmark RNG_output; do
                 test -x "$binary"
@@ -126,8 +126,7 @@ jobs:
               gzip -9 -n -c libPractRand.a > "libPractRand-static-${BUILD_ARCH}-${PR_VERSION}.a.gz"
               gzip -t "libPractRand-static-${BUILD_ARCH}-${PR_VERSION}.a.gz"
 
-              ls -lh RNG_test RNG_benchmark RNG_output libPractRand.a \
-                *-static-${BUILD_ARCH}-${PR_VERSION}*.gz
+              ls -lh RNG_test RNG_benchmark RNG_output libPractRand.a *-static-${BUILD_ARCH}-${PR_VERSION}*.gz
             '
 
       - name: Upload static binaries
@@ -164,13 +163,13 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: practrand-static-amd64-${{ needs.prepare.outputs.version }}
-          path: release-assets
+          path: dist
 
       - name: Download arm64 binaries
         uses: actions/download-artifact@v8
         with:
           name: practrand-static-arm64-${{ needs.prepare.outputs.version }}
-          path: release-assets
+          path: dist
 
       - name: Generate release tag from HEAD
         id: release-meta
@@ -191,9 +190,9 @@ jobs:
           for arch in amd64 arm64; do
             for binary in RNG_test RNG_benchmark RNG_output; do
               asset="${binary}-static-${arch}-${VERSION}.gz"
-              test -s "release-assets/$asset"
+              test -s "dist/$asset"
             done
-            test -s "release-assets/libPractRand-static-${arch}-${VERSION}.a.gz"
+            test -s "dist/libPractRand-static-${arch}-${VERSION}.a.gz"
           done
 
           if [[ "$(git rev-parse HEAD)" != "$HEAD_SHA" ]]; then
@@ -234,13 +233,13 @@ jobs:
             Source commit: ${{ github.sha }}
             Tag: ${{ steps.release-meta.outputs.tag }}
           files: |
-            release-assets/RNG_test-static-amd64-${{ needs.prepare.outputs.version }}.gz
-            release-assets/RNG_benchmark-static-amd64-${{ needs.prepare.outputs.version }}.gz
-            release-assets/RNG_output-static-amd64-${{ needs.prepare.outputs.version }}.gz
-            release-assets/libPractRand-static-amd64-${{ needs.prepare.outputs.version }}.a.gz
-            release-assets/RNG_test-static-arm64-${{ needs.prepare.outputs.version }}.gz
-            release-assets/RNG_benchmark-static-arm64-${{ needs.prepare.outputs.version }}.gz
-            release-assets/RNG_output-static-arm64-${{ needs.prepare.outputs.version }}.gz
-            release-assets/libPractRand-static-arm64-${{ needs.prepare.outputs.version }}.a.gz
+            dist/RNG_test-static-amd64-${{ needs.prepare.outputs.version }}.gz
+            dist/RNG_benchmark-static-amd64-${{ needs.prepare.outputs.version }}.gz
+            dist/RNG_output-static-amd64-${{ needs.prepare.outputs.version }}.gz
+            dist/libPractRand-static-amd64-${{ needs.prepare.outputs.version }}.a.gz
+            dist/RNG_test-static-arm64-${{ needs.prepare.outputs.version }}.gz
+            dist/RNG_benchmark-static-arm64-${{ needs.prepare.outputs.version }}.gz
+            dist/RNG_output-static-arm64-${{ needs.prepare.outputs.version }}.gz
+            dist/libPractRand-static-arm64-${{ needs.prepare.outputs.version }}.a.gz
           fail_on_unmatched_files: true
           token: ${{ secrets.GITHUB_TOKEN }}
