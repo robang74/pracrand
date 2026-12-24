@@ -32,13 +32,18 @@
 //#include "PractRand/RNGs/rarns64.h"
 #include "PractRand/RNGs/other/mt19937.h"
 
-#ifdef _MSC_VER
-#include <intrin.h>
-#else
-#ifndef  __wasm__
+#ifdef _WIN32
+#define _CRT_RAND_S
+#include <windows.h>
+#elif defined __APPLE__ && defined __MACH__
+#include <libkern/OSAtomic.h>
+#include <cstdint>
+#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
 #include <x86intrin.h>
+#elif defined _MSC_VER
+#include <intrin.h>
 #endif
-#endif
+
 using namespace PractRand;
 #include "Candidate_RNGs.h"
 #include "dummy_rng.h"
