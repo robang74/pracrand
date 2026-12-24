@@ -42,11 +42,11 @@ jobs:
             exit 1
           fi
 
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo version=$version >> "$GITHUB_OUTPUT"
           echo "Building PractRand version: $version"
 
   build:
-    name: Build static ${{ matrix.arch }} (Alpine 3.24)
+    name: Build static ${{ matrix.arch }} on Alpine
     needs: prepare
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -99,11 +99,11 @@ jobs:
               for binary in RNG_test RNG_benchmark RNG_output; do
                 test -x "$binary"
 
-                file_output="$(file "$binary")"
+                file_output=$(file "$binary")
                 printf "%s\n" "$file_output"
 
                 readelf -h "$binary" | grep -Eq "Class:[[:space:]]+ELF64"
-                elf_machine="$(readelf -h "$binary" | sed -n "s/^[[:space:]]*Machine:[[:space:]]*//p")"
+                elf_machine=$(readelf -h "$binary" | sed -n "s/^[[:space:]]*Machine:[[:space:]]*//p")
                 test "$elf_machine" = "$ELF_MACHINE"
 
                 if readelf -l "$binary" | grep -q INTERP; then
@@ -203,7 +203,7 @@ jobs:
 
           # Reuse an existing tag only if it points to this exact commit.
           if git show-ref --verify --quiet "refs/tags/$tag"; then
-            tagged_commit="$(git rev-parse "$tag^{commit}")"
+            tagged_commit=$(git rev-parse "$tag^{commit}")
             if [[ "$tagged_commit" != "$HEAD_SHA" ]]; then
               echo "Tag $tag already exists but points to $tagged_commit, not $HEAD_SHA" >&2
               exit 1
