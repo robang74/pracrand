@@ -145,7 +145,13 @@ namespace PractRand {
 					MultiplexTransformRNG::refill();
 					buffer->fill(source_rngs[0]);
 				}
-				std::string AddToSeed::get_name() const { return std::string("AddToSeed(") + source_rngs[0]->get_name() + ")"; }
+				std::string AddToSeed::get_name() const {
+					std::ostringstream str;
+					str << "AddToSeed(" << source_rngs[0]->get_name() << "," << seed_modifier_low;
+					if (seed_modifier_high) str << "," << seed_modifier_high;
+					str << ")";
+					return str.str();
+				}
 				int AddToSeed::get_native_output_size() const { return source_rngs[0]->get_native_output_size(); }
 
 				ReinterpretAsUnknown::ReinterpretAsUnknown( vRNG *rng ) : Transform8(rng) {
@@ -328,7 +334,7 @@ namespace PractRand {
 					rv += ")";
 					return rv;
 				}
-				int Add16::get_native_output_size() const { return 64; }
+				int Add16::get_native_output_size() const { return 16; }
 				void Add32::refill() {
 					MultiplexTransformRNG::refill();
 					PractRand::Tests::TestBlock tmp;
@@ -347,7 +353,7 @@ namespace PractRand {
 					rv += ")";
 					return rv;
 				}
-				int Add32::get_native_output_size() const { return 64; }
+				int Add32::get_native_output_size() const { return 32; }
 				void Add64::refill() {
 					MultiplexTransformRNG::refill();
 					PractRand::Tests::TestBlock tmp;
@@ -393,6 +399,7 @@ namespace PractRand {
 					buffer = &block->as16[0];
 					index = 8192 / INPUT_BITS;
 				}
+				Discard16to8::~Discard16to8() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				void Discard16to8::refill() { PractRand::Tests::TestBlock *block = (PractRand::Tests::TestBlock*) buffer; block->fill(base_rng); index = 0; }
 				std::string Discard16to8::get_name() const { return std::string("Discard16to8(") + base_rng->get_name() + ")"; }
 				Uint8 Discard16to8::raw8() {
@@ -405,6 +412,7 @@ namespace PractRand {
 					buffer = &block->as32[0];
 					index = 8192 / 32;
 				}
+				Discard32to8::~Discard32to8() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				std::string Discard32to8::get_name() const { return std::string("Discard32to8(") + base_rng->get_name() + ")"; }
 				void Discard32to8::refill() { PractRand::Tests::TestBlock *block = (PractRand::Tests::TestBlock*) buffer; block->fill(base_rng); index = 0; }
 				Uint8 Discard32to8::raw8() {
@@ -417,6 +425,7 @@ namespace PractRand {
 					buffer = &block->as64[0];
 					index = 8192 / INPUT_BITS;
 				}
+				Discard64to8::~Discard64to8() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				std::string Discard64to8::get_name() const { return std::string("Discard64to8(") + base_rng->get_name() + ")"; }
 				void Discard64to8::refill() {
 					PractRand::Tests::TestBlock *block = (PractRand::Tests::TestBlock*) buffer; block->fill(base_rng); index = 0;
@@ -431,6 +440,7 @@ namespace PractRand {
 					buffer = &block->as32[0];
 					index = 8192 / INPUT_BITS;
 				}
+				Discard32to16::~Discard32to16() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				std::string Discard32to16::get_name() const { return std::string("Discard32to16(") + base_rng->get_name() + ")"; }
 				void Discard32to16::refill() { PractRand::Tests::TestBlock *block = (PractRand::Tests::TestBlock*) buffer; block->fill(base_rng); index = 0; }
 				Uint16 Discard32to16::raw16() {
@@ -443,6 +453,7 @@ namespace PractRand {
 					buffer = &block->as64[0];
 					index = 8192 / INPUT_BITS;
 				}
+				Discard64to16::~Discard64to16() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				std::string Discard64to16::get_name() const { return std::string("Discard64to16(") + base_rng->get_name() + ")"; }
 				void Discard64to16::refill() { PractRand::Tests::TestBlock *block = (PractRand::Tests::TestBlock*) buffer; block->fill(base_rng); index = 0; }
 				Uint16 Discard64to16::raw16() {
@@ -455,6 +466,7 @@ namespace PractRand {
 					buffer = &block->as64[0];
 					index = 8192 / INPUT_BITS;
 				}
+				Discard64to32::~Discard64to32() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				std::string Discard64to32::get_name() const { return std::string("Discard64to32(") + base_rng->get_name() + ")"; }
 				void Discard64to32::refill() { PractRand::Tests::TestBlock *block = (PractRand::Tests::TestBlock*) buffer; block->fill(base_rng); index = 0; }
 				Uint32 Discard64to32::raw32() {

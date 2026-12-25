@@ -273,8 +273,7 @@ namespace PractRand {
 					Uint32 a, b, c, d;
 				public:
 					Uint32 raw32();
-					void seed(Uint64 s);
-					void seed(Uint64 s, Uint32 idx);
+					void seed(Uint64 s, Uint64 idx = 0) override;
 					std::string get_name() const;
 					void walk_state(StateWalkingObject *);
 				};

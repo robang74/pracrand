@@ -64,6 +64,7 @@ namespace PractRand {
 				chacha(PractRand::SEED_NONE_TYPE, int num_rounds) { set_rounds(num_rounds); }
 				chacha(Uint64 seed_low, Uint64 seed_high = 0, int num_rounds = 12, bool extend_cycle_ = false) { set_rounds(num_rounds); seed(seed_low, seed_high); }
 				chacha(Uint32 seed_and_iv[10], int num_rounds = 12, bool extend_cycle_ = false) { set_rounds(num_rounds); seed(seed_and_iv, extend_cycle_); }
+				chacha(Uint32 seed_and_iv[10], bool extend_cycle_) { set_rounds(12); seed(seed_and_iv, extend_cycle_); }
 				void seed(Uint64 seed_low, Uint64 seed_high = 0);
 				void seed(Uint32 seed_and_iv[10], bool extend_cycle_ = false);
 				void seed_short(Uint32 seed_and_iv[6], bool extend_cycle_ = false);

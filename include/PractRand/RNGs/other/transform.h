@@ -230,6 +230,11 @@ namespace PractRand {
 					void refill();
 				public:
 					Discard16to8(vRNG *rng);
+					~Discard16to8() override;
+					Discard16to8(const Discard16to8&) = delete;
+					Discard16to8& operator=(const Discard16to8&) = delete;
+					Discard16to8(Discard16to8&&) = delete;
+					Discard16to8& operator=(Discard16to8&&) = delete;
 					Uint8 raw8();
 					std::string get_name() const;
 				};
@@ -242,6 +247,11 @@ namespace PractRand {
 					void refill();
 				public:
 					Discard32to8(vRNG *rng);
+					~Discard32to8() override;
+					Discard32to8(const Discard32to8&) = delete;
+					Discard32to8& operator=(const Discard32to8&) = delete;
+					Discard32to8(Discard32to8&&) = delete;
+					Discard32to8& operator=(Discard32to8&&) = delete;
 					Uint8 raw8();
 					std::string get_name() const;
 				};
@@ -254,6 +264,11 @@ namespace PractRand {
 					void refill();
 				public:
 					Discard64to8(vRNG *rng);
+					~Discard64to8() override;
+					Discard64to8(const Discard64to8&) = delete;
+					Discard64to8& operator=(const Discard64to8&) = delete;
+					Discard64to8(Discard64to8&&) = delete;
+					Discard64to8& operator=(Discard64to8&&) = delete;
 					Uint8 raw8();
 					std::string get_name() const;
 				};
@@ -266,6 +281,11 @@ namespace PractRand {
 					void refill();
 				public:
 					Discard32to16(vRNG *rng);
+					~Discard32to16() override;
+					Discard32to16(const Discard32to16&) = delete;
+					Discard32to16& operator=(const Discard32to16&) = delete;
+					Discard32to16(Discard32to16&&) = delete;
+					Discard32to16& operator=(Discard32to16&&) = delete;
 					Uint16 raw16();
 					std::string get_name() const;
 				};
@@ -278,6 +298,11 @@ namespace PractRand {
 					void refill();
 				public:
 					Discard64to16(vRNG *rng);
+					~Discard64to16() override;
+					Discard64to16(const Discard64to16&) = delete;
+					Discard64to16& operator=(const Discard64to16&) = delete;
+					Discard64to16(Discard64to16&&) = delete;
+					Discard64to16& operator=(Discard64to16&&) = delete;
 					Uint16 raw16();
 					std::string get_name() const;
 				};
@@ -290,6 +315,11 @@ namespace PractRand {
 					void refill();
 				public:
 					Discard64to32(vRNG *rng);
+					~Discard64to32() override;
+					Discard64to32(const Discard64to32&) = delete;
+					Discard64to32& operator=(const Discard64to32&) = delete;
+					Discard64to32(Discard64to32&&) = delete;
+					Discard64to32& operator=(Discard64to32&&) = delete;
 					Uint32 raw32();
 					std::string get_name() const;
 				};

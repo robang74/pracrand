@@ -579,12 +579,11 @@ namespace PractRand {
 					b = rotate32(b, 7);
 					return b;
 				}
-				void tyche::seed(Uint64 s) { seed(s, 0); }
-				void tyche::seed(Uint64 s, Uint32 idx) {
+				void tyche::seed(Uint64 s, Uint64 idx) {
 					a = Uint32(s >> 32);
 					b = Uint32(s);
 					c = 2654435769;
-					d = 1367130551 ^ idx;
+					d = 1367130551 ^ Uint32(idx);
 					for (int i = 0; i < 20; i++) raw32();
 				}
 				std::string tyche::get_name() const { return "tyche"; }

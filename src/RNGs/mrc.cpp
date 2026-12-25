@@ -135,12 +135,12 @@ void PractRand::RNGs::Raw::mrc32::seed(Uint64 seed_low, Uint64 seed_high) {
 	counter = 1;
 	for (int i = 0; i < 7; i++) raw32();
 }
+void PractRand::RNGs::Raw::mrc32::seed(Uint64 seed_value) { seed(seed_value, 0); }
 void PractRand::RNGs::Raw::mrc32::walk_state(StateWalkingObject *walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(counter);
 }
-
 
 Uint16 PractRand::RNGs::Raw::mrc16::raw16() {
 	Uint16 old;
