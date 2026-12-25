@@ -1336,7 +1336,7 @@ static double log_pvalue(const PractRand::TestResult& result) {
 void PractRand::Tests::DistC7::get_results(std::vector<TestResult>& results) {
 	unsigned long initial_results_size = results.size();
 	unsigned long old_results_size = 0;
-	uint64_t tmp = blocks_tested;
+	Uint64 tmp = blocks_tested;
 	blocks_tested >>= 1;
 	if (blocks_tested) {
 		old_results_size = results.size();
